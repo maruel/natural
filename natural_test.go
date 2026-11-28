@@ -15,6 +15,8 @@ func TestCompareLess(t *testing.T) {
 	t.Parallel()
 	data := [][2]string{
 		{"", "a"},
+		{"0", "18446744073709551615"},
+		{"0", "9223372036854775808"},
 		{"a", "b"},
 		{"a", "aa"},
 		{"a0", "a1"},
@@ -29,8 +31,7 @@ func TestCompareLess(t *testing.T) {
 		{"a00b0", "a0b00"},
 		{"a00b00", "a0b01"},
 		{"a00b00", "a0b1"},
-		// Number larger than uint64 max - this will fail due to overflow
-		// uint64 max is 18446744073709551615, these numbers exceed that
+		// Both numbers exceed the maximum uint64.
 		{"a99999999999999999999", "a100000000000000000000"},
 	}
 	for _, l := range data {
@@ -55,6 +56,8 @@ func TestCompareGreater(t *testing.T) {
 		{"a00b00", "a0b0"},
 		{"a00b01", "a0b00"},
 		{"10", "2"},
+		{"18446744073709551615", "0"},
+		{"9223372036854775808", "0"},
 	}
 	for _, l := range data {
 		t.Run(fmt.Sprintf("%s-%s", l[0], l[1]), func(t *testing.T) {
@@ -117,6 +120,17 @@ func TestCompareLargeNumbers(t *testing.T) {
 			}
 		})
 	}
+}
+
+func BenchmarkCompare(b *testing.B) {
+	b.Run("WideDigitRuns", func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			if Compare("a123456789012345678901234567890", "a123456789012345678901234567891") >= 0 {
+				b.Fatal("unexpected result")
+			}
+		}
+	})
 }
 
 // BenchmarkLessDigitsTwoGroupsNative benchmarks calling a function that just
