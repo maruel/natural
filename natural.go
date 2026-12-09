@@ -34,7 +34,7 @@ func Compare(a, b string) int {
 			a = a[p:]
 			b = b[p:]
 		}
-		if len(a) == 0 {
+		if a == "" {
 			return -len(b)
 		}
 		if ia := digits(a); ia > 0 {
@@ -60,11 +60,14 @@ func Compare(a, b string) int {
 // It is now obsolete, use slices.Sort() along with natural.Compare instead.
 type StringSlice []string
 
-func (p StringSlice) Len() int           { return len(p) }
-func (p StringSlice) Less(i, j int) bool { return Less(p[i], p[j]) }
-func (p StringSlice) Swap(i, j int)      { p[i], p[j] = p[j], p[i] }
+// Len implements [sort.Interface].
+func (p StringSlice) Len() int { return len(p) }
 
-//
+// Less implements [sort.Interface] in natural order.
+func (p StringSlice) Less(i, j int) bool { return Less(p[i], p[j]) }
+
+// Swap implements [sort.Interface].
+func (p StringSlice) Swap(i, j int) { p[i], p[j] = p[j], p[i] }
 
 // commonPrefix returns the common prefix except for digits.
 func commonPrefix(a, b string) int {
@@ -120,7 +123,7 @@ func trimLeadingZeros(s string) string {
 		}
 	}
 	// All zeros - return "0"
-	if len(s) > 0 {
+	if s != "" {
 		return s[len(s)-1:]
 	}
 	return s

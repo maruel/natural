@@ -1,3 +1,4 @@
+/.custom-gcl.sha
 /.ruff_cache/
 /.venv/
 /codecov
@@ -7,3 +8,4 @@
 /codecov.exe.SHA256SUM
 /codecov.exe.SHA256SUM.sig
 /coverage.txt
+/custom-gcl
