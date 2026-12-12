@@ -42,8 +42,8 @@ func Compare(a, b string) int {
 				if result := compareNumericStrings(a[:ia], b[:ib]); result != 0 {
 					return result
 				}
-				// Compare suffixes when both exist. Otherwise use lexical order.
-				if ia != len(a) && ib != len(b) {
+				// Compare suffixes when either exists. Otherwise use lexical order.
+				if ia != len(a) || ib != len(b) {
 					a = a[ia:]
 					b = b[ib:]
 					continue

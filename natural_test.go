@@ -91,6 +91,21 @@ func TestCompareEqual(t *testing.T) {
 	}
 }
 
+func TestCompareTransitiveLeadingZeros(t *testing.T) {
+	t.Parallel()
+
+	// All three digit runs have the same value. Compare their suffixes,
+	// including the empty suffix, before considering their spelling.
+	items := []string{"2", "2a", "02b"}
+	for i, a := range items {
+		for _, b := range items[i+1:] {
+			if Compare(a, b) >= 0 || Compare(b, a) <= 0 {
+				t.Errorf("expected %q < %q in both comparison directions", a, b)
+			}
+		}
+	}
+}
+
 func TestCompareLargeNumbers(t *testing.T) {
 	t.Parallel()
 	// Additional tests specifically for numbers larger than uint64
