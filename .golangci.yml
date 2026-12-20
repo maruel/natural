@@ -82,38 +82,37 @@ linters:
         settings: {}
       idiomcheck:
         type: module
-        description: Owner Go idioms for test helpers, sets, test defers and sleeps, method tests, typed constants and test logs.
+        description: Owner Go idioms for test helpers, sets, test defers and sleeps, method tests, typed constants, test logs and t.Fatal off the test goroutine.
         settings: {}
       methodfilecheck:
         type: module
         description: Methods must be declared in the same file as their receiver type, in one contiguous block.
         settings: {}
-    govet:
-      enable:
-        - shadow
-      disable:
-        - unsafeptr
-        # Newer stdlib inlining suggestions cannot target the minimum Go version.
-        - inline
-    staticcheck:
-      checks: ["all", "-ST1000", "-ST1003", "-ST1016", "-ST1020", "-ST1021", "-ST1022", "-QF*"]
     exhaustive:
       default-signifies-exhaustive: true
+    funcorder:
+      function: true
     gocritic:
       enabled-tags:
         - diagnostic
         - style
         - performance
+    gosec:
+      excludes:
+        # exec.Command runs no shell, and G204 flags every non-constant argument.
+        # G702 still tracks tainted input into commands.
+        - G204
+    nolintlint:
+      require-explanation: true
+      require-specific: true
     revive:
       rules:
         - name: exported
           disabled: false
-  exclusions:
-    rules:
-      # The standalone gosec CI command scanned production sources only.
-      - path: _test\.go$
-        linters: [gosec]
 formatters:
   enable:
     - gofmt
     - goimports
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

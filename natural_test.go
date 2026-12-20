@@ -160,11 +160,6 @@ func BenchmarkLessDigitsTwoGroupsNative(b *testing.B) {
 	}
 }
 
-//go:noinline
-func less(a, b string) bool {
-	return a < b
-}
-
 // BenchmarkLessDigitsTwoGroups compares "a01a2" and "a01a01".
 func BenchmarkLessDigitsTwoGroups(b *testing.B) {
 	b.ReportAllocs()
@@ -203,4 +198,9 @@ func BenchmarkLess10Blocks(b *testing.B) {
 			b.Fatal("unexpected result")
 		}
 	}
+}
+
+//go:noinline
+func less(a, b string) bool {
+	return a < b
 }

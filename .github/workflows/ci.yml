@@ -2,24 +2,15 @@
 # Use of this source code is governed under the Apache License, Version 2.0
 # that can be found in the LICENSE file.
 
-# References:
-# https://github.com/actions/checkout
-# https://github.com/actions/setup-go
-# https://help.github.com/en/actions/configuring-and-managing-workflows/authenticating-with-the-github_token#using-the-github_token-in-a-workflow
-# https://help.github.com/en/actions/reference/context-and-expression-syntax-for-github-actions/
-# https://help.github.com/en/actions/reference/workflow-syntax-for-github-actions
-# https://docs.github.com/en/rest/commits/comments#create-a-commit-comment
-# https://docs.github.com/en/developers/webhooks-and-events/webhooks/webhook-events-and-payloads#pull_request
-# https://docs.github.com/en/actions/learn-github-actions/contexts
-
-on: [push, pull_request]
-name: Run tests
+# Run portable checks, coverage, benchmarks and CodeQL on Ubuntu.
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
   # Portable runtime checks run on Ubuntu.
   check:
-    name: Check
     runs-on: ubuntu-latest
-
     defaults:
       run:
         shell: bash
@@ -42,6 +33,8 @@ jobs:
         run: make test
         # Don't send code coverage if anything failed to reduce spam.
       - uses: codecov/codecov-action@v7
+        with:
+          token: ${{secrets.CODECOV_TOKEN}}
       - name: "Check: go test -race"
         run: make test-race
       - name: "Check: benchmark 📈"
@@ -74,13 +67,7 @@ jobs:
           fi
 
   codeql:
-    name: "codeql: ${{matrix.os}}"
-    runs-on: "${{matrix.os}}"
-
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest]
+    runs-on: ubuntu-latest
     permissions:
       security-events: write
     steps:
@@ -88,11 +75,8 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
+      - uses: github/codeql-action/init@v4
         with:
           languages: go
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@v4
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/autobuild@v4
+      - uses: github/codeql-action/analyze@v4
