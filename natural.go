@@ -2,6 +2,8 @@
 // Use of this source code is governed under the Apache License, Version 2.0
 // that can be found in the LICENSE file.
 
+// Natural string order: Less, Compare, StringSlice, allocation-free numeric comparison
+
 // Package natural defines a natural "less" to compare two strings while
 // interpreting natural numbers.
 //
